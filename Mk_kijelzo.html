@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TTSE 4 Fős Bajnoki Mérkőzés Élő Eredmények</title>
+<title>Magyar Kupa Élő Eredmények</title>
 <style>
     * {
         box-sizing: border-box;
@@ -213,21 +213,21 @@
 <body>
 
 <div class="main-board">
-    <div class="match-block" id="blockAdult">
+    <div class="match-block" id="blockCup">
         <div class="header-container">
-            <div class="tournament-header" id="titleAdult">BAJNOKI MÉRKŐZÉS</div>
+            <div class="tournament-header" id="titleCup">MAGYAR KUPA</div>
         </div>
         <div class="teams-header">
             <div class="team-box">
-                <span id="team1Adult">HAZAI</span>
-                <img id="logo1Adult" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" alt="">
+                <span id="team1Cup">HAZAI</span>
+                <img id="logo1Cup" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" alt="">
             </div>
 
             <img class="matesz-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/871712f3931057892c33bbc94359b6dd73762870/MATESZ_logo-removebg-preview.png" alt="MATESZ Logo">
 
             <div class="team-box">
-                <img id="logo2Adult" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/7767f16ffa80fcf1cdcba723498b6a26453fcf2c/let%C3%B6lt%C3%A9s-removebg-preview.png" alt="">
-                <span id="team2Adult">VENDÉG</span>
+                <img id="logo2Cup" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/7767f16ffa80fcf1cdcba723498b6a26453fcf2c/let%C3%B6lt%C3%A9s-removebg-preview.png" alt="">
+                <span id="team2Cup">VENDÉG</span>
             </div>
         </div>
         <div class="table-container">
@@ -241,26 +241,26 @@
                         <th class="name-col right">Név</th>
                     </tr>
                 </thead>
-                <tbody id="bodyAdult"></tbody>
+                <tbody id="bodyCup"></tbody>
             </table>
         </div>
         <div class="footer-score">
             <div class="footer-team-block">
-                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp1Adult">0</span></div>
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp1Cup">0</span></div>
             </div>
             <div class="footer-center-group">
                 <div class="total-ges-big">
-                    <span class="diff-val zero" id="diff1Adult">(0)</span>
-                    <span id="ges1Adult">0</span> fa
+                    <span class="diff-val zero" id="diff1Cup">(0)</span>
+                    <span id="ges1Cup">0</span> fa
                 </div>
-                <div class="total-mp" id="mpAdult">0 : 0</div>
+                <div class="total-mp" id="mpCup">0 : 0</div>
                 <div class="total-ges-big">
-                    <span id="ges2Adult">0</span> fa
-                    <span class="diff-val zero" id="diff2Adult">(0)</span>
+                    <span id="ges2Cup">0</span> fa
+                    <span class="diff-val zero" id="diff2Cup">(0)</span>
                 </div>
             </div>
             <div class="footer-team-block">
-                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp2Adult">0</span></div>
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp2Cup">0</span></div>
             </div>
         </div>
     </div>
@@ -269,7 +269,7 @@
 <script>
 const DEFAULT_HAZAI_LOGO = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png";
 const DEFAULT_VENDEG_LOGO = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/7767f16ffa80fcf1cdcba723498b6a26453fcf2c/let%C3%B6lt%C3%A9s-removebg-preview.png";
-const LIVE_DB_PATH = 'felnott_4fos_bajnoki';
+const LIVE_DB_PATH = 'magyar_kupa';
 
 const firebaseConfig = {
     apiKey: "AIzaSyD8o7xyCtxTJlQcM8z-29XTBOpBXrYbjOM",
@@ -286,10 +286,11 @@ const db = firebase.database();
 
 db.ref(LIVE_DB_PATH).on('value', (snapshot) => {
     const data = snapshot.val();
-    if (data && data.adult) {
-        renderSection('Adult', data.adult);
+    const cupData = data && (data.cup || data.adult || data);
+    if (cupData && (cupData.pairs || cupData.team1 || cupData.team2 || cupData.title)) {
+        renderSection('Cup', cupData);
     } else {
-        renderSection('Adult', { pairs: Array(4).fill({ p1Name: '', p2Name: '', p1Sets: [0,0,0,0], p2Sets: [0,0,0,0] }) });
+        renderSection('Cup', { pairs: Array(4).fill({ p1Name: '', p2Name: '', p1Sets: [0,0,0,0], p2Sets: [0,0,0,0] }) });
     }
 });
 
@@ -319,7 +320,7 @@ function normalizeSets(sets) {
 }
 
 function renderSection(type, sectionData) {
-    document.getElementById(`title${type}`).innerText = (sectionData.title || 'BAJNOKI MÉRKŐZÉS').toUpperCase();
+    document.getElementById(`title${type}`).innerText = (sectionData.title || 'MAGYAR KUPA').toUpperCase();
     document.getElementById(`team1${type}`).innerText = sectionData.team1 || 'HAZAI';
     document.getElementById(`team2${type}`).innerText = sectionData.team2 || 'VENDÉG';
 
