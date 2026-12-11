@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Magyar Kupa Élő Eredmények</title>
+<title>Magyar Kupa Élő Eredmények (4 fős)</title>
 <style>
     * {
         box-sizing: border-box;
@@ -286,9 +286,9 @@ const db = firebase.database();
 
 db.ref(LIVE_DB_PATH).on('value', (snapshot) => {
     const data = snapshot.val();
-    const cupData = data && (data.cup || data.adult || data);
-    if (cupData && (cupData.pairs || cupData.team1 || cupData.team2 || cupData.title)) {
-        renderSection('Cup', cupData);
+    const matchData = data && (data.adult || data.cup || data);
+    if (matchData && (matchData.pairs || matchData.team1 || matchData.team2 || matchData.title)) {
+        renderSection('Cup', matchData);
     } else {
         renderSection('Cup', { pairs: Array(4).fill({ p1Name: '', p2Name: '', p1Sets: [0,0,0,0], p2Sets: [0,0,0,0] }) });
     }
