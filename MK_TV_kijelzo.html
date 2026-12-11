@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+<title>Magyar Kupa TV Kijelző (4 fős)</title>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    html, body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background-color: #000c1f;
+        color: #ffff00;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        user-select: none;
+    }
+    .main-board {
+        width: 100%;
+        height: 100vh;
+        padding: 16px 24px;
+        display: flex;
+        flex-direction: column;
+    }
+    .match-block {
+        height: 100%;
+        flex: 1 1 auto;
+        background-color: #001c47;
+        border: 2px solid #0044aa;
+        border-radius: 12px;
+        padding: 14px 24px;
+        box-shadow: 0 0 24px rgba(0, 50, 150, 0.45);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* FORDULÓ / BAJNOKSÁG FEJLÉC */
+    .header-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 6px;
+    }
+
+    .tournament-header {
+        text-align: center;
+        font-size: 2.5rem;
+        color: #00ff66;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: bold;
+        text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+        line-height: 1.1;
+    }
+
+    .teams-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 12px;
+        border-bottom: 2px solid #0044aa;
+    }
+
+    /* CSAPATNÉV ÉS LOGÓ */
+    .team-box {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 4.2rem;
+        line-height: 1;
+        color: #ffff00;
+        font-weight: 900;
+        text-transform: uppercase;
+        text-shadow: 0 0 12px rgba(255, 255, 0, 0.5), 0 3px 6px rgba(0,0,0,0.8);
+        letter-spacing: 1px;
+    }
+    
+    .team-logo {
+        height: 130px;
+        width: auto;
+        max-width: 200px;
+        object-fit: contain;
+        display: inline-block;
+        filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    }
+
+    /* MATESZ LOGÓ KERETTEL ÉS KIEMELÉSSEL */
+    .matesz-logo {
+        height: 120px;
+        width: auto;
+        max-width: 200px;
+        object-fit: contain;
+        display: inline-block;
+        background-color: #fffde7;
+        border: 2px solid #00ff66;
+        border-radius: 12px;
+        padding: 6px 16px;
+        box-shadow: 0 0 15px rgba(0, 255, 102, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .table-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        height: 100%;
+    }
+    .board-table {
+        width: 100%;
+        height: 100%;
+        border-collapse: collapse;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    .board-table th { 
+        color: #ffff00; 
+        font-size: 1.35rem; 
+        padding: 6px 4px; 
+        border-bottom: 2px solid #0044aa; 
+    }
+    .board-table td { 
+        padding: 8px 4px; 
+        text-align: center; 
+        font-size: 2.2rem; 
+        font-weight: bold; 
+        border-bottom: 1px solid #002b66; 
+        vertical-align: middle;
+    }
+    
+    .name-col { 
+        text-align: left !important; 
+        color: #ffff00; 
+        width: 22%; 
+        font-family: sans-serif; 
+        font-size: 1.9rem !important; 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .name-col.right { text-align: right !important; }
+    
+    /* SZETT ÉS ÖSSZFA CELLA FORMÁTUMOK */
+    .set-cell {
+        font-weight: bold;
+        text-align: center;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    /* Éppen ezen a pályán dob (Aktív sáv) */
+    .lane-active {
+        border: 2px solid #00ffff !important;
+        box-shadow: 0 0 8px #00ffff;
+    }
+
+    /* Szett eredmény állapotok */
+    .set-win {
+        background-color: rgba(0, 200, 80, 0.25) !important;
+        color: #00ff66 !important;
+        font-weight: 900;
+        text-shadow: 0 0 6px rgba(0, 255, 102, 0.6);
+    }
+
+    .set-lose {
+        background-color: rgba(220, 40, 40, 0.2) !important;
+        color: #ff4d4d !important;
+        opacity: 0.85;
+    }
+
+    .set-draw {
+        background-color: rgba(230, 230, 0, 0.2) !important;
+        color: #ffff00 !important;
+        text-shadow: 0 0 6px rgba(255, 255, 0, 0.6);
+    }
+
+    .set-empty {
+        color: #445577;
+    }
+
+    /* Összfa cella formázása */
+    .val-sp { color: #ffffff; font-size: 1.9rem; }
+    
+    .val-ges { 
+        color: #ffffff; 
+        font-size: 2.2rem; 
+        font-weight: bold;
+        border-radius: 4px;
+    }
+    .val-ges.win { 
+        color: #00ff66 !important; 
+        text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+        background-color: rgba(0, 255, 102, 0.1);
+    }
+    .val-ges.lose { 
+        color: #ff4d4d !important; 
+        opacity: 0.85;
+    }
+    .val-ges.draw { 
+        color: #ffff00 !important; 
+    }
+
+    .val-mp { color: #ffff00; background-color: #00122e; font-size: 2rem; }
+    .divider { border-left: 2px solid #0044aa; border-right: 2px solid #0044aa; }
+    
+    .footer-score {
+        border-top: 2px solid #0044aa;
+        padding-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 1.6rem;
+        font-family: sans-serif;
+        color: #ffffff;
+    }
+    .footer-team-block { display: flex; gap: 20px; align-items: center; }
+    .footer-label { color: #8b949e; font-size: 1.4rem; }
+    .footer-val { color: #ffff00; font-weight: bold; font-size: 2rem; }
+    
+    .footer-center-group {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+    }
+    .total-ges-big {
+        color: #ffff00;
+        font-size: 3.1rem;
+        font-weight: bold;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .total-mp { 
+        color: #00ff66; 
+        font-size: 3.2rem; 
+        font-weight: bold; 
+        text-shadow: 0 0 10px rgba(0, 255, 102, 0.4); 
+        line-height: 1; 
+    }
+
+    /* KÜLÖNBSÉG (DIFF) FORMÁZÁSA */
+    .diff-val {
+        font-size: 2.1rem;
+        font-weight: bold;
+    }
+    .diff-val.plus { color: #00ff66; text-shadow: 0 0 8px rgba(0, 255, 102, 0.5); }
+    .diff-val.minus { color: #ff3333; text-shadow: 0 0 8px rgba(255, 51, 51, 0.5); }
+    .diff-val.zero { color: #ffff00; text-shadow: 0 0 8px rgba(255, 255, 0, 0.5); }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div class="main-board">
+    <div class="match-block" id="blockCup">
+        <div class="header-container">
+            <div class="tournament-header" id="titleCup">MAGYAR KUPA</div>
+        </div>
+        <div class="teams-header">
+            <div class="team-box">
+                <span id="team1Cup">HAZAI</span>
+                <img id="logo1Cup" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" alt="">
+            </div>
+
+            <img class="matesz-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/871712f3931057892c33bbc94359b6dd73762870/MATESZ_logo-removebg-preview.png" alt="MATESZ Logo">
+
+            <div class="team-box">
+                <img id="logo2Cup" class="team-logo" src="" alt="">
+                <span id="team2Cup">VENDÉG</span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="board-table">
+                <thead>
+                    <tr>
+                        <th class="name-col">Név</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th><th>SP</th>
+                        <th>Össz.</th><th>MP</th><th>Össz.</th><th>SP</th>
+                        <th>4</th><th>3</th><th>2</th><th>1</th>
+                        <th class="name-col right">Név</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyCup"></tbody>
+            </table>
+        </div>
+        <div class="footer-score">
+            <div class="footer-team-block">
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp1Cup">0</span></div>
+            </div>
+            <div class="footer-center-group">
+                <div class="total-ges-big">
+                    <span class="diff-val zero" id="diff1Cup">(0)</span>
+                    <span id="ges1Cup">0</span> fa
+                </div>
+                <div class="total-mp" id="mpCup">0 : 0</div>
+                <div class="total-ges-big">
+                    <span id="ges2Cup">0</span> fa
+                    <span class="diff-val zero" id="diff2Cup">(0)</span>
+                </div>
+            </div>
+            <div class="footer-team-block">
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp2Cup">0</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const DEFAULT_HAZAI_LOGO = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png";
+const LIVE_DB_PATH = 'magyar_kupa';
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD8o7xyCtxTJlQcM8z-29XTBOpBXrYbjOM",
+    authDomain: "teke-eredmenyek.firebaseapp.com",
+    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+    projectId: "teke-eredmenyek",
+    storageBucket: "teke-eredmenyek.appspot.com"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+
+db.ref(LIVE_DB_PATH).on('value', (snapshot) => {
+    const data = snapshot.val();
+    const matchData = data && (data.adult || data.cup || data);
+    if (matchData && (matchData.pairs || matchData.team1 || matchData.team2 || matchData.title)) {
+        renderSection('Cup', matchData);
+    } else {
+        renderSection('Cup', {
+            pairs: Array.from({ length: 4 }, () => ({
+                p1Name: '',
+                p2Name: '',
+                p1Sets: [0, 0, 0, 0],
+                p2Sets: [0, 0, 0, 0]
+            }))
+        });
+    }
+});
+
+function getSetCellHTML(val1, val2, isActive = false) {
+    let stateClass = 'set-empty';
+    const v1 = parseInt(val1, 10) || 0;
+    const v2 = parseInt(val2, 10) || 0;
+
+    if (v1 > 0 || v2 > 0) {
+        if (v1 > v2) stateClass = 'set-win';
+        else if (v1 < v2) stateClass = 'set-lose';
+        else stateClass = 'set-draw';
+    }
+
+    const activeClass = isActive ? 'lane-active' : '';
+    const displayVal = v1 ? v1 : '-';
+
+    return `<td class="set-cell ${stateClass} ${activeClass}">${displayVal}</td>`;
+}
+
+function updateLogo(elementId, logoUrl, fallbackUrl = '') {
+    const imgEl = document.getElementById(elementId);
+    const targetUrl = (logoUrl && logoUrl.trim() !== '') ? logoUrl : fallbackUrl;
+    
+    if (targetUrl) {
+        imgEl.src = targetUrl;
+        imgEl.style.display = 'inline-block';
+    } else {
+        imgEl.style.display = 'none';
+        imgEl.src = '';
+    }
+}
+
+function normalizeSets(sets) {
+    const arr = Array.isArray(sets) ? sets : Object.values(sets || {});
+    return [0, 1, 2, 3].map(i => parseInt(arr[i], 10) || 0);
+}
+
+function renderSection(type, sectionData) {
+    document.getElementById(`title${type}`).innerText = (sectionData.title || 'MAGYAR KUPA').toUpperCase();
+    document.getElementById(`team1${type}`).innerText = sectionData.team1 || 'HAZAI';
+    document.getElementById(`team2${type}`).innerText = sectionData.team2 || 'VENDÉG';
+
+    updateLogo(`logo1${type}`, sectionData.logo1, DEFAULT_HAZAI_LOGO);
+    updateLogo(`logo2${type}`, sectionData.logo2);
+
+    const tbody = document.getElementById(`body${type}`);
+    tbody.innerHTML = '';
+
+    let totalGes1 = 0, totalGes2 = 0;
+    let totalSp1 = 0, totalSp2 = 0;
+    let totalMp1 = 0, totalMp2 = 0;
+
+    const rawPairs = sectionData.pairs
+        ? (Array.isArray(sectionData.pairs) ? sectionData.pairs : Object.values(sectionData.pairs))
+        : [];
+    const pairs = Array.from({ length: 4 }, (_, i) => rawPairs[i] || {});
+
+    pairs.forEach(row => {
+        const p1Sets = normalizeSets(row.p1Sets);
+        const p2Sets = normalizeSets(row.p2Sets);
+
+        const sum1 = p1Sets.reduce((a, b) => a + b, 0);
+        const sum2 = p2Sets.reduce((a, b) => a + b, 0);
+
+        let sp1 = 0, sp2 = 0;
+        p1Sets.forEach((v1, idx) => {
+            const v2 = p2Sets[idx];
+            if (v1 > v2) sp1 += 1;
+            else if (v2 > v1) sp2 += 1;
+            else if (v1 > 0 || v2 > 0) { sp1 += 0.5; sp2 += 0.5; }
+        });
+
+        let mp1 = 0, mp2 = 0;
+        if (sum1 > 0 || sum2 > 0) {
+            if (sp1 > sp2) mp1 = 1;
+            else if (sp2 > sp1) mp2 = 1;
+            else if (sum1 > sum2) mp1 = 1;
+            else if (sum2 > sum1) mp2 = 1;
+            else { mp1 = 0.5; mp2 = 0.5; }
+        }
+
+        totalGes1 += sum1; totalGes2 += sum2;
+        totalSp1 += sp1; totalSp2 += sp2;
+        totalMp1 += mp1; totalMp2 += mp2;
+
+        let ges1Class = '';
+        let ges2Class = '';
+        if (sum1 > 0 || sum2 > 0) {
+            if (sum1 > sum2) { ges1Class = 'win'; ges2Class = 'lose'; }
+            else if (sum2 > sum1) { ges1Class = 'lose'; ges2Class = 'win'; }
+            else { ges1Class = 'draw'; ges2Class = 'draw'; }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="name-col">${row.p1Name || '-'}</td>
+            ${p1Sets.map((s1, i) => getSetCellHTML(s1, p2Sets[i], row.activeSet === i && row.activePlayer === 1)).join('')}
+            <td class="val-sp">${sp1}</td>
+            <td class="val-ges ${ges1Class}">${sum1}</td>
+            <td class="val-mp divider">${mp1}:${mp2}</td>
+            <td class="val-ges ${ges2Class}">${sum2}</td>
+            <td class="val-sp">${sp2}</td>
+            ${p2Sets.slice().reverse().map((s2, i) => {
+                const origIdx = 3 - i;
+                return getSetCellHTML(s2, p1Sets[origIdx], row.activeSet === origIdx && row.activePlayer === 2);
+            }).join('')}
+            <td class="name-col right">${row.p2Name || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    let teamBonus1 = 0, teamBonus2 = 0;
+    if (totalGes1 > totalGes2) teamBonus1 = 2;
+    else if (totalGes2 > totalGes1) teamBonus2 = 2;
+    else if (totalGes1 > 0 || totalGes2 > 0) { teamBonus1 = 1; teamBonus2 = 1; }
+
+    document.getElementById(`sp1${type}`).innerText = totalSp1;
+    document.getElementById(`sp2${type}`).innerText = totalSp2;
+    document.getElementById(`ges1${type}`).innerText = totalGes1;
+    document.getElementById(`ges2${type}`).innerText = totalGes2;
+    document.getElementById(`mp${type}`).innerText = `${totalMp1 + teamBonus1} : ${totalMp2 + teamBonus2}`;
+
+    const diff1El = document.getElementById(`diff1${type}`);
+    const diff2El = document.getElementById(`diff2${type}`);
+    const diff = totalGes1 - totalGes2;
+
+    if (diff > 0) {
+        diff1El.innerText = `(+${diff})`;
+        diff1El.className = 'diff-val plus';
+        diff2El.innerText = `(-${diff})`;
+        diff2El.className = 'diff-val minus';
+    } else if (diff < 0) {
+        diff1El.innerText = `(${diff})`;
+        diff1El.className = 'diff-val minus';
+        diff2El.innerText = `(+${Math.abs(diff)})`;
+        diff2El.className = 'diff-val plus';
+    } else {
+        diff1El.innerText = '(0)';
+        diff1El.className = 'diff-val zero';
+        diff2El.innerText = '(0)';
+        diff2El.className = 'diff-val zero';
+    }
+}
+</script>
+</body>
+</html>
