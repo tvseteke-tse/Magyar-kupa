@@ -3,102 +3,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Csapat Teke (4 fő) - Adminisztráció</title>
+<title>Felnőtt Bajnoki Admin (4 fős)</title>
 <style>
-    body { font-family: sans-serif; background: #121212; color: white; padding: 15px; margin: 0; }
-    .header-panel { margin-bottom: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .header-panel input.title-input {
-        font-size: 1.4rem; padding: 8px 12px; width: 80%; max-width: 500px;
-        background: #2a2a2a; border: 2px solid #3fb950; color: #ffff00;
-        font-weight: bold; border-radius: 6px; text-align: center;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background-color: #00122e;
+        color: #ffff00;
+        padding: 8px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        user-select: none;
+        overflow-x: hidden;
     }
-    .teams-inputs { display: flex; gap: 15px; width: 100%; max-width: 700px; }
-    .teams-inputs input { font-size: 1.1rem; padding: 6px; flex: 1; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 4px; text-align: center; }
+
+    .hidden { display: none !important; }
+
+    #auth-container {
+        max-width: 360px;
+        margin: 60px auto;
+        background: #1e1e1e;
+        border: 2px solid #333;
+        border-radius: 10px;
+        padding: 20px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    #auth-container h2 {
+        color: #ffff00;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+        text-transform: uppercase;
+    }
+    #auth-container input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        background: #1a1a1a;
+        border: 1px solid #444;
+        color: white;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+    #auth-container button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 12px;
+        background: #00ff66;
+        color: #000;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    #auth-container button:hover {
+        background: #00cc52;
+    }
+    #auth-error {
+        color: #ff4d4d;
+        margin-top: 10px;
+        font-size: 0.9rem;
+    }
+
+    .admin-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        background: #1e1e1e;
+        border: 2px solid #333;
+        border-radius: 10px;
+        padding: 10px;
+        color: white;
+    }
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #333;
+    }
+    .logout-btn {
+        background: #ff3b30;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .logout-btn:hover {
+        background: #d63027;
+    }
+
+    /* ARCHÍVUM ÉS VEZÉRLŐ PANEL */
+    .archive-panel {
+        background: #141414;
+        border: 1px solid #0044aa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 12px;
+    }
+    .archive-panel h3 {
+        color: #00ff66;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+    .archive-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 10px;
+        align-items: center;
+    }
+    .archive-group {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+    .archive-group input[type="text"], .archive-group select {
+        flex: 1;
+        padding: 6px;
+        background: #252525;
+        border: 1px solid #444;
+        color: white;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+    .btn-archive {
+        background: #00aa44;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .btn-archive:hover { background: #008833; }
+    .btn-load {
+        background: #0275d8;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .btn-load:hover { background: #025aa5; }
+    .btn-reset {
+        background: #d9534f;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        width: 100%;
+    }
+    .btn-reset:hover { background: #c9302c; }
+
+    .section-title {
+        text-align: center;
+        color: #3fb950;
+        margin-bottom: 8px;
+        font-size: 1.15rem; 
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
     
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
-    .card { background: #1e1e1e; padding: 10px; border-radius: 6px; border: 1px solid #333; }
-    .card h3 { margin: 0 0 8px 0; font-size: 1rem; color: #3fb950; }
-    .row { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
-    input { background: #2a2a2a; border: 1px solid #444; color: white; padding: 6px; border-radius: 4px; }
-    input[type="text"] { flex: 1; }
-    input[type="number"] { width: 42px; text-align: center; }
+    .match-header-grid {
+        display: grid;
+        grid-template-columns: 1fr 200px 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .team-box {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+    }
+    .team-box input.team-name {
+        width: 55%;
+        background: #2a2a2a; 
+        border: 1px solid #444; 
+        color: #ffff00;
+        padding: 6px 8px; 
+        font-size: 1rem; 
+        border-radius: 5px; 
+        text-align: center; 
+        font-weight: bold;
+    }
+    .team-box input.logo-url {
+        width: 45%;
+        background: #222; 
+        border: 1px solid #444; 
+        color: #00ff66;
+        padding: 6px 8px; 
+        font-size: 0.8rem; 
+        border-radius: 5px; 
+        text-align: center;
+    }
+
+    .pairs-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+    }
+    .pair-row {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        background: #252525;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 4px;
+        margin-bottom: 4px;
+        width: 100%;
+    }
+    .pair-num {
+        font-weight: bold;
+        color: #8b949e;
+        font-size: 0.85rem;
+        width: 16px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .pair-row input[type="text"] {
+        width: 160px; 
+        flex-shrink: 0;
+        background: #1a1a1a;
+        border: 1px solid #444;
+        color: white;
+        padding: 5px;
+        border-radius: 5px;
+        font-size: 0.9rem;
+    }
+    .sets-inputs {
+        display: flex;
+        gap: 3px;
+        flex: 1;
+        min-width: 0;
+    }
+    .sets-inputs input[type="number"] {
+        flex: 1;
+        min-width: 0; 
+        height: 32px; 
+        background: #1a1a1a;
+        border: 1px solid #444;
+        color: #00ff66;
+        text-align: center;
+        padding: 0;
+        font-weight: bold;
+        border-radius: 5px;
+        font-size: 0.95rem;
+    }
 </style>
 
-<!-- Firebase SDK-k -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 </head>
 <body>
 
-<div class="header-panel">
-    <input type="text" id="tournamentTitle" class="title-input" value="Bajnoki Mérkőzés (4 fő)" placeholder="Bajnokság / Mérkőzés Neve" oninput="sendData()">
-    <div class="teams-inputs">
-        <input type="text" id="t1" value="Hazai Csapat" placeholder="Hazai Csapat" oninput="sendData()">
-        <input type="text" id="t2" value="Vendég Csapat" placeholder="Vendég Csapat" oninput="sendData()">
-    </div>
+<div id="auth-container">
+    <h2>Admin Bejelentkezés</h2>
+    <input type="email" id="auth-email" placeholder="E-mail cím" autocomplete="email">
+    <input type="password" id="auth-password" placeholder="Jelszó" autocomplete="current-password">
+    <button id="auth-login-btn">Bejelentkezés</button>
+    <div id="auth-error"></div>
 </div>
 
-<div class="grid" id="pairs"></div>
+<div id="admin-content" class="admin-container hidden">
+    <div class="top-bar">
+        <span style="font-size: 0.85rem; color: #8b949e;">Munkamenet: Bejelentkezve</span>
+        <button id="auth-logout-btn" class="logout-btn">Kijelentkezés</button>
+    </div>
 
-<script>
-const firebaseConfig = {
-    apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
-    authDomain: "teke-eredmenyek.firebaseapp.com",
-    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
-    projectId: "teke-eredmenyek",
-    storageBucket: "teke-eredmenyek.appspot.com"
-};
-
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-const db = firebase.database();
-
-const playersCount = 4;
-
-function init() {
-    const container = document.getElementById('pairs');
-    container.innerHTML = '';
-    for (let i = 0; i < playersCount; i++) {
-        container.innerHTML += `
-            <div class="card">
-                <h3>Pár ${i + 1}</h3>
-                <div class="row">
-                    <input type="text" class="p1-name" placeholder="Hazai játékos" oninput="sendData()">
-                    ${[0,1,2,3].map(s => `<input type="number" class="p1-s${s}" placeholder="S${s+1}" oninput="sendData()">`).join('')}
-                </div>
-                <div class="row">
-                    <input type="text" class="p2-name" placeholder="Vendég játékos" oninput="sendData()">
-                    ${[0,1,2,3].map(s => `<input type="number" class="p2-s${s}" placeholder="S${s+1}" oninput="sendData()">`).join('')}
-                </div>
+    <!-- ARCHÍVUM ÉS FORDULÓ VEZÉRLŐ PANEL -->
+    <div class="archive-panel">
+        <h3>Mérkőzés Archívum & Forduló Kezelés</h3>
+        <div class="archive-grid">
+            <div class="archive-group">
+                <input type="text" id="matchIdInput" placeholder="Azonosító (pl. 2026_Fordulo_1)">
+                <button class="btn-archive" onclick="saveMatchToArchive()">💾 Mentés</button>
             </div>
-        `;
-    }
-    sendData();
-}
+            <div class="archive-group">
+                <select id="archiveSelect">
+                    <option value="">-- Mentett meccs betöltése --</option>
+                </select>
+                <button class="btn-load" onclick="loadMatchFromArchive()">📂 Betöltés</button>
+            </div>
+            <div>
+                <button class="btn-reset" onclick="resetLiveMatch()">⚠️ Új Mérkőzés (Nullázás)</button>
+            </div>
+        </div>
+    </div>
 
-function sendData() {
-    const payload = {
-        title: document.getElementById('tournamentTitle').value || 'Bajnoki Mérkőzés (4 fő)',
-        team1: document.getElementById('t1').value || 'Hazai',
-        team2: document.getElementById('t2').value || 'Vendég',
-        pairs: []
-    };
+    <div class="section-title">Felnőtt Bajnoki Mérkőzés (4 fős)</div>
+    
+    <div class="match-header-grid">
+        <div class="team-box">
+            <input type="text" id="team1Adult" class="team-name" placeholder="Hazai Csapat" value="Hazai" oninput="sendAdminData()">
+            <input type="text" id="logo1Adult" class="logo-url" placeholder="Hazai Logó URL" value="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" oninput="sendAdminData()">
+        </div>
+        <div>
+            <input type="text" id="titleAdult" value="BAJNOKI MÉRKŐZÉS" placeholder="Megnevezés / Forduló" oninput="sendAdminData()" style="width: 100%; background: #2a2a2a; border: 1px solid #444; color: #ffff00; padding: 6px 4px; text-align: center; font-size: 0.85rem; border-radius: 5px; font-weight: bold;">
+        </div>
+        <div class="team-box">
+            <input type="text" id="logo2Adult" class="logo-url" placeholder="Vendég Logó URL" oninput="sendAdminData()">
+            <input type="text" id="team2Adult" class="team-name" placeholder="Vendég Csapat" value="Vendég" oninput="sendAdminData()">
+        </div>
+    </div>
 
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        payload.pairs.push({
-            p1Name: card.querySelector('.p1-name').value,
-            p1Sets: [0,1,2,3].map(s => parseInt(card.querySelector(`.p1-s${s}`).value) || 0),
-            p2Name: card.querySelector('.p2-name').value,
-            p2Sets: [0,1,2,3].map(s => parseInt(card.querySelector(`.p2-s${s}`).value) || 0)
-        });
-    });
-
-    db.ref('bajnoki4_bowling').set(payload);
-}
-
-init();
-</script>
-</body>
-</html>
+    <div class="pairs-grid">
+        <div id="adminAdultPairs
