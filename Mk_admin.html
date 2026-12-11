@@ -190,4 +190,306 @@
         color: #00ff66;
         text-align: center;
         padding: 0;
-        font-weight
+        font-weight: bold;
+        border-radius: 5px;
+        font-size: 0.95rem;
+    }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div id="admin-content" class="admin-container">
+    <!-- ARCHÍVUM ÉS FORDULÓ VEZÉRLŐ PANEL -->
+    <div class="archive-panel">
+        <h3>Mérkőzés Archívum & Forduló Kezelés</h3>
+        <div class="archive-grid">
+            <div class="archive-group">
+                <input type="text" id="matchIdInput" placeholder="Azonosító (pl. 2026_Fordulo_1)">
+                <button type="button" class="btn-archive" onclick="saveMatchToArchive()">💾 Mentés</button>
+            </div>
+            <div class="archive-group">
+                <select id="archiveSelect">
+                    <option value="">-- Mentett meccs betöltése --</option>
+                </select>
+                <button type="button" class="btn-load" onclick="loadMatchFromArchive()">📂 Betöltés</button>
+            </div>
+            <div>
+                <button type="button" class="btn-reset" onclick="resetLiveMatch()">⚠️ Új Mérkőzés (Nullázás)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Felnőtt Bajnoki Mérkőzés (4 fős)</div>
+    
+    <div class="match-header-grid">
+        <div class="team-box">
+            <input type="text" id="team1Adult" class="team-name" placeholder="Hazai Csapat" value="Hazai" oninput="sendAdminData()">
+            <input type="text" id="logo1Adult" class="logo-url" placeholder="Hazai Logó URL" value="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" oninput="sendAdminData()">
+        </div>
+        <div>
+            <input type="text" id="titleAdult" value="BAJNOKI MÉRKŐZÉS" placeholder="Megnevezés / Forduló" oninput="sendAdminData()" style="width: 100%; background: #2a2a2a; border: 1px solid #444; color: #ffff00; padding: 6px 4px; text-align: center; font-size: 0.85rem; border-radius: 5px; font-weight: bold;">
+        </div>
+        <div class="team-box">
+            <input type="text" id="logo2Adult" class="logo-url" placeholder="Vendég Logó URL" oninput="sendAdminData()">
+            <input type="text" id="team2Adult" class="team-name" placeholder="Vendég Csapat" value="Vendég" oninput="sendAdminData()">
+        </div>
+    </div>
+
+    <div class="pairs-grid">
+        <div id="adminAdultPairsP1"></div>
+        <div id="adminAdultPairsP2"></div>
+    </div>
+</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyD8o7xyCtxTJlQcM8z-29XTBOpBXrYbjOM",
+    authDomain: "teke-eredmenyek.firebaseapp.com",
+    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+    projectId: "teke-eredmenyek",
+    storageBucket: "teke-eredmenyek.appspot.com"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+
+const LIVE_DB_PATH = 'felnott_4fos_bajnoki';
+const ARCHIVE_DB_PATH = 'matches_4fos';
+
+function createPairRowElement(side, index) {
+    const row = document.createElement('div');
+    row.className = 'pair-row';
+    row.dataset.pair = index;
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'pair-num';
+    numSpan.textContent = `${index + 1}.`;
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = side === 'p1' ? 'p1-name' : 'p2-name';
+    nameInput.placeholder = side === 'p1' ? `Hazai Játékos ${index + 1}` : `Vendég Játékos ${index + 1}`;
+    nameInput.addEventListener('input', sendAdminData);
+
+    const setsDiv = document.createElement('div');
+    setsDiv.className = 'sets-inputs';
+
+    for (let s = 0; s < 4; s++) {
+        const setInput = document.createElement('input');
+        setInput.type = 'number';
+        setInput.className = side === 'p1' ? `p1-s${s}` : `p2-s${s}`;
+        setInput.placeholder = `S${s + 1}`;
+        setInput.addEventListener('input', sendAdminData);
+        setsDiv.appendChild(setInput);
+    }
+
+    row.appendChild(numSpan);
+    row.appendChild(nameInput);
+    row.appendChild(setsDiv);
+    return row;
+}
+
+function generatePairInputsSideBySide(count) {
+    const p1Container = document.getElementById('adminAdultPairsP1');
+    const p2Container = document.getElementById('adminAdultPairsP2');
+    if (!p1Container || !p2Container) return;
+
+    p1Container.replaceChildren();
+    p2Container.replaceChildren();
+
+    for (let i = 0; i < count; i++) {
+        p1Container.appendChild(createPairRowElement('p1', i));
+        p2Container.appendChild(createPairRowElement('p2', i));
+    }
+}
+
+function extractPairsData(count) {
+    const pairs = [];
+    const p1Rows = document.querySelectorAll('#adminAdultPairsP1 .pair-row');
+    const p2Rows = document.querySelectorAll('#adminAdultPairsP2 .pair-row');
+
+    for (let i = 0; i < count; i++) {
+        pairs.push({
+            p1Name: p1Rows[i].querySelector('.p1-name').value,
+            p2Name: p2Rows[i].querySelector('.p2-name').value,
+            p1Sets: [0,1,2,3].map(s => parseInt(p1Rows[i].querySelector(`.p1-s${s}`).value, 10) || 0),
+            p2Sets: [0,1,2,3].map(s => parseInt(p2Rows[i].querySelector(`.p2-s${s}`).value, 10) || 0)
+        });
+    }
+    return pairs;
+}
+
+function sendAdminData() {
+    const data = {
+        adult: {
+            title: document.getElementById('titleAdult').value,
+            team1: document.getElementById('team1Adult').value,
+            team2: document.getElementById('team2Adult').value,
+            logo1: document.getElementById('logo1Adult').value,
+            logo2: document.getElementById('logo2Adult').value,
+            pairs: extractPairsData(4)
+        }
+    };
+
+    db.ref(LIVE_DB_PATH).set(data).catch((err) => {
+        console.error("Hiba az adat küldésekor:", err);
+    });
+}
+
+function loadDatabaseData() {
+    db.ref(LIVE_DB_PATH).once('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            updateAdminFormFields(data);
+        }
+    }, (err) => {
+        console.error("Hiba a betöltéskor:", err);
+    });
+}
+
+function updateAdminFormFields(data) {
+    if (data.adult) {
+        document.getElementById('titleAdult').value = data.adult.title || 'BAJNOKI MÉRKŐZÉS';
+        document.getElementById('team1Adult').value = data.adult.team1 || 'Hazai';
+        document.getElementById('team2Adult').value = data.adult.team2 || 'Vendég';
+        document.getElementById('logo1Adult').value = data.adult.logo1 || 'https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png';
+        document.getElementById('logo2Adult').value = data.adult.logo2 || '';
+        
+        populatePairs(data.adult.pairs);
+    }
+}
+
+function populatePairs(pairsData) {
+    if (!pairsData) return;
+    const list = Array.isArray(pairsData) ? pairsData : Object.values(pairsData);
+    const p1Rows = document.querySelectorAll('#adminAdultPairsP1 .pair-row');
+    const p2Rows = document.querySelectorAll('#adminAdultPairsP2 .pair-row');
+    
+    list.forEach((row, idx) => {
+        if (p1Rows[idx] && p2Rows[idx] && row) {
+            p1Rows[idx].querySelector('.p1-name').value = row.p1Name || '';
+            p2Rows[idx].querySelector('.p2-name').value = row.p2Name || '';
+            
+            const p1Sets = Array.isArray(row.p1Sets) ? row.p1Sets : Object.values(row.p1Sets || {});
+            const p2Sets = Array.isArray(row.p2Sets) ? row.p2Sets : Object.values(row.p2Sets || {});
+            
+            for (let sIdx = 0; sIdx < 4; sIdx++) {
+                p1Rows[idx].querySelector(`.p1-s${sIdx}`).value = p1Sets[sIdx] || 0;
+                p2Rows[idx].querySelector(`.p2-s${sIdx}`).value = p2Sets[sIdx] || 0;
+            }
+        }
+    });
+}
+
+// --- ARCHÍVUM ÉS NULLÁZÁS FUNKCIÓK ---
+
+function saveMatchToArchive() {
+    const matchId = document.getElementById('matchIdInput').value.trim();
+    if (!matchId) {
+        alert("Kérlek adj meg egy egyedi azonosítót a mentéshez! (Pl. 2026_Fordulo_1)");
+        return;
+    }
+
+    db.ref(LIVE_DB_PATH).once('value')
+        .then((snapshot) => {
+            const currentData = snapshot.val();
+            if (!currentData) {
+                alert("Nincs menthető adat az élő kijelzőn!");
+                return;
+            }
+            currentData.savedAt = new Date().toISOString();
+            currentData.matchId = matchId;
+
+            return db.ref(`${ARCHIVE_DB_PATH}/${matchId}`).set(currentData);
+        })
+        .then(() => {
+            alert(`A(z) "${matchId}" mérkőzés sikeresen elmentve az archívumba!`);
+            document.getElementById('matchIdInput').value = '';
+            loadArchiveList();
+        })
+        .catch((err) => alert("Hiba a mentés során: " + err.message));
+}
+
+function loadArchiveList() {
+    db.ref(ARCHIVE_DB_PATH).once('value').then((snapshot) => {
+        const matches = snapshot.val();
+        const selectEl = document.getElementById('archiveSelect');
+        selectEl.innerHTML = '<option value="">-- Mentett meccs betöltése --</option>';
+
+        if (matches) {
+            Object.keys(matches).forEach((matchId) => {
+                const option = document.createElement('option');
+                option.value = matchId;
+                option.textContent = matchId;
+                selectEl.appendChild(option);
+            });
+        }
+    }).catch((err) => {
+        console.error("Archívum lista hiba:", err);
+    });
+}
+
+function loadMatchFromArchive() {
+    const selectedMatchId = document.getElementById('archiveSelect').value;
+    if (!selectedMatchId) {
+        alert("Kérlek válassz ki egy mérkőzést a listából!");
+        return;
+    }
+
+    if (confirm(`Biztosan be akarod tölteni a(z) "${selectedMatchId}" mérkőzést az élő kijelzőre? Ez felülírja a jelenleg kint lévő adatokat!`)) {
+        db.ref(`${ARCHIVE_DB_PATH}/${selectedMatchId}`).once('value')
+            .then((snapshot) => {
+                const archiveData = snapshot.val();
+                if (archiveData) {
+                    return db.ref(LIVE_DB_PATH).set(archiveData);
+                }
+            })
+            .then(() => {
+                alert("Mérkőzés adatai betöltve az élő kijelzőre és az admin felületre!");
+                loadDatabaseData();
+            })
+            .catch((err) => alert("Hiba a betöltéskor: " + err.message));
+    }
+}
+
+function resetLiveMatch() {
+    if (confirm("⚠️ BIZTOSAN ÚJ MÉRKŐZÉST INDÍTASZ?\n\nGyőződj meg róla, hogy a jelenlegi mérkőzést elmentetted az archívumba! Ez a művelet nullázza a kijelzőt.")) {
+        const defaultLogo = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png";
+        
+        const emptyState = {
+            adult: {
+                title: "BAJNOKI MÉRKŐZÉS",
+                team1: "Hazai",
+                team2: "Vendég",
+                logo1: defaultLogo,
+                logo2: "",
+                pairs: Array.from({ length: 4 }, () => ({
+                    p1Name: "",
+                    p1Sets: [0, 0, 0, 0],
+                    p2Name: "",
+                    p2Sets: [0, 0, 0, 0]
+                }))
+            }
+        };
+
+        db.ref(LIVE_DB_PATH).set(emptyState)
+            .then(() => {
+                alert("Az élő kijelző és az admin felület sikeresen nullázva!");
+                updateAdminFormFields(emptyState);
+            })
+            .catch((err) => alert("Hiba a nullázáskor: " + err.message));
+    }
+}
+
+// Sorok legenerálása és adatok betöltése
+generatePairInputsSideBySide(4);
+loadDatabaseData();
+loadArchiveList();
+</script>
+</body>
+</html>
