@@ -2,137 +2,277 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Csapat Teke (4 fő) - Eredményjelző</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TTSE 4 Fős Bajnoki Mérkőzés Élő Eredmények</title>
 <style>
-    body {
-        background-color: #00122e;
-        color: #ffff00;
+    * {
+        box-sizing: border-box;
         margin: 0;
-        padding: 20px;
+        padding: 0;
+    }
+    html, body {
+        width: 100vw;
+        height: 100dvh;
+        overflow: hidden;
+        background-color: #000c1f;
+        color: #ffff00;
         font-family: 'Segoe UI', Arial, sans-serif;
         user-select: none;
     }
-    .scoreboard {
+    .main-board {
+        width: 100vw;
+        height: 100dvh;
+        padding: 0.5dvh 0.7vw;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .match-block {
+        height: 100%;
+        flex: 1 1 auto;
         background-color: #001c47;
-        border: 3px solid #0044aa;
-        border-radius: 12px;
-        padding: 20px;
-        max-width: 1200px;
-        margin: 0 auto;
-        box-shadow: 0 0 30px rgba(0, 50, 150, 0.6);
+        border: 2px solid #0044aa;
+        border-radius: 8px;
+        padding: 0.4dvh 0.6vw;
+        box-shadow: 0 0 12px rgba(0, 50, 150, 0.45);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
-    .tournament-header {
+
+    /* FEJLÉCEK */
+    .header-container {
         text-align: center;
-        font-size: 2rem;
-        color: #ffff00;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        margin-bottom: 10px;
-        text-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
+        flex: 0 0 auto;
+        margin-bottom: 0.2dvh;
     }
+
+    .tournament-header {
+        font-size: clamp(0.85rem, 2dvh, 1.5rem);
+        color: #00ff66;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-weight: bold;
+        text-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
+        white-space: nowrap;
+    }
+
     .teams-header {
         display: flex;
         justify-content: space-between;
-        font-size: 2.2rem;
-        padding: 10px 20px;
-        border-bottom: 3px solid #0044aa;
-        color: #ffff00;
-        font-weight: bold;
-        text-transform: uppercase;
+        align-items: center;
+        padding: 0.3dvh 0.4vw;
+        border-bottom: 1px solid #0044aa;
+        flex: 0 0 auto;
     }
+
+    .team-box {
+        display: flex;
+        align-items: center;
+        gap: 0.6vw;
+        font-size: clamp(1rem, 2.5dvh, 2rem);
+        line-height: 1;
+        color: #ffff00;
+        font-weight: 900;
+        text-transform: uppercase;
+        text-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    
+    .team-logo {
+        height: 3.6dvh;
+        width: auto;
+        max-width: 7vw;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .matesz-logo {
+        height: 3.2dvh;
+        filter: drop-shadow(0 0 5px rgba(0, 255, 102, 0.5));
+        flex-shrink: 0;
+    }
+
+    /* TÁBLÁZAT */
+    .table-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
     .board-table {
         width: 100%;
+        height: 100%;
         border-collapse: collapse;
-        margin-top: 15px;
+        table-layout: fixed;
         font-family: 'Courier New', Courier, monospace;
     }
-    .board-table th { color: #ffff00; font-size: 1.1rem; padding: 10px; border-bottom: 2px solid #0044aa; }
-    .board-table td { padding: 14px 6px; text-align: center; font-size: 1.4rem; font-weight: bold; border-bottom: 1px solid #002b66; }
+
+    .board-table th { 
+        color: #ffff00; 
+        border-bottom: 1px solid #0044aa;
+        font-size: clamp(0.65rem, 1.6dvh, 1.2rem);
+        padding: 0;
+        height: 3.2dvh;
+    }
     
-    .name-col { text-align: left !important; color: #ffff00; width: 22%; font-family: sans-serif; }
-    .name-col.right { text-align: right !important; }
+    .board-table td { 
+        text-align: center; 
+        font-weight: bold; 
+        border-bottom: 1px solid #002b66; 
+        vertical-align: middle;
+        padding: 0;
+        font-size: clamp(0.85rem, 2.4dvh, 1.8rem);
+    }
+
+    .name-col { 
+        text-align: left !important; 
+        color: #ffff00; 
+        width: 22%; 
+        font-family: sans-serif; 
+        font-size: clamp(0.8rem, 2.2dvh, 1.6rem) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-left: 0.4vw !important;
+    }
+    .name-col.right {
+        text-align: right !important;
+        padding-left: 0 !important;
+        padding-right: 0.4vw !important;
+    }
     
     .val-set { color: #ffffff; }
-    .val-set.win { color: #00ff66; text-shadow: 0 0 8px rgba(0, 255, 102, 0.5); }
-    .val-set.lose { color: #ff3333; text-shadow: 0 0 8px rgba(255, 51, 51, 0.5); }
-    .val-set.draw { color: #ffff00; text-shadow: 0 0 8px rgba(255, 255, 0, 0.5); }
+    .val-set.win { color: #00ff66; text-shadow: 0 0 6px rgba(0, 255, 102, 0.5); }
+    .val-set.lose { color: #ff3333; text-shadow: 0 0 6px rgba(255, 51, 51, 0.5); }
+    .val-set.draw { color: #ffff00; text-shadow: 0 0 6px rgba(255, 255, 0, 0.5); }
     
     .val-sp { color: #ffffff; }
-    .val-ges { color: #ffffff; font-size: 1.5rem; }
-    .val-ges.win { color: #00ff66; }
+    .val-ges { color: #ffffff; }
+    .val-ges.win { color: #00ff66; text-shadow: 0 0 6px rgba(0, 255, 102, 0.5); }
+    .val-ges.draw { color: #ffff00; text-shadow: 0 0 6px rgba(255, 255, 0, 0.5); }
     .val-mp { color: #ffff00; background-color: #00122e; }
-    .divider { border-left: 2px solid #0044aa; border-right: 2px solid #0044aa; }
+    .divider { border-left: 1px solid #0044aa; border-right: 1px solid #0044aa; }
     
+    /* LÁBLÉC */
     .footer-score {
-        margin-top: 20px;
-        border-top: 3px solid #0044aa;
-        padding-top: 15px;
+        flex: 0 0 auto;
+        border-top: 1px solid #0044aa;
+        padding-top: 0.3dvh;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 1.8rem;
         font-family: sans-serif;
         color: #ffffff;
-        padding-left: 10px;
-        padding-right: 10px;
+        height: 4.5dvh;
+        padding-left: 0.4vw;
+        padding-right: 0.4vw;
     }
-    .footer-team-block {
+    .footer-team-block { display: flex; gap: 0.5vw; align-items: center; }
+    .footer-label { color: #8b949e; font-size: clamp(0.75rem, 1.8dvh, 1.3rem); }
+    .footer-val { color: #ffff00; font-weight: bold; font-size: clamp(0.9rem, 2.2dvh, 1.6rem); }
+    
+    .footer-center-group {
         display: flex;
-        gap: 20px;
         align-items: center;
+        gap: 1.5vw;
     }
-    .footer-label { color: #8b949e; font-size: 1.2rem; }
-    .footer-val { color: #ffff00; font-weight: bold; }
-    .total-mp { color: #00ff66; font-size: 3.2rem; font-weight: bold; text-shadow: 0 0 12px rgba(0, 255, 102, 0.4); }
+    .total-ges-big {
+        color: #ffff00;
+        font-size: clamp(1rem, 2.4dvh, 1.8rem);
+        font-weight: bold;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.4vw;
+    }
+    .total-mp { 
+        color: #00ff66; 
+        font-size: clamp(1.2rem, 2.8dvh, 2.2rem); 
+        font-weight: bold; 
+        text-shadow: 0 0 8px rgba(0, 255, 102, 0.4); 
+        line-height: 1; 
+    }
+
+    /* DIFF FORMÁZÁSA A FA MELLETT */
+    .diff-val {
+        font-size: clamp(0.85rem, 2dvh, 1.4rem);
+        font-weight: bold;
+    }
+    .diff-val.plus { color: #00ff66; text-shadow: 0 0 5px rgba(0, 255, 102, 0.4); }
+    .diff-val.minus { color: #ff3333; text-shadow: 0 0 5px rgba(255, 51, 51, 0.4); }
+    .diff-val.zero { color: #ffff00; text-shadow: 0 0 5px rgba(255, 255, 0, 0.4); }
 </style>
 
-<!-- Firebase SDK-k -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
-<div class="scoreboard">
-    <div class="tournament-header" id="dispTitle">BAJNOKI MÉRKŐZÉS (4 FŐ)</div>
-    <div class="teams-header">
-        <span id="dispTeam1">HAZAI</span>
-        <span id="dispTeam2">VENDÉG</span>
-    </div>
-
-    <table class="board-table">
-        <thead>
-            <tr>
-                <th class="name-col">Név</th>
-                <th>1</th><th>2</th><th>3</th><th>4</th><th>SP</th>
-                <th>Össz.</th>
-                <th>MP</th>
-                <th>Össz.</th>
-                <th>SP</th>
-                <th>4</th><th>3</th><th>2</th><th>1</th>
-                <th class="name-col right">Név</th>
-            </tr>
-        </thead>
-        <tbody id="boardBody"></tbody>
-    </table>
-
-    <div class="footer-score">
-        <div class="footer-team-block">
-            <div><span class="footer-label">SP:</span> <span class="footer-val" id="totalSP1">0</span></div>
-            <div><span class="footer-label">Össz:</span> <span class="footer-val" id="totalGes1">0</span></div>
+<div class="main-board">
+    <div class="match-block" id="blockAdult">
+        <div class="header-container">
+            <div class="tournament-header" id="titleAdult">BAJNOKI MÉRKŐZÉS</div>
         </div>
-        
-        <div class="total-mp" id="totalMP">0 : 0</div>
-        
-        <div class="footer-team-block">
-            <div><span class="footer-label">Össz:</span> <span class="footer-val" id="totalGes2">0</span></div>
-            <div><span class="footer-label">SP:</span> <span class="footer-val" id="totalSP2">0</span></div>
+        <div class="teams-header">
+            <div class="team-box">
+                <span id="team1Adult">HAZAI</span>
+                <img id="logo1Adult" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png" alt="">
+            </div>
+
+            <img class="matesz-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/871712f3931057892c33bbc94359b6dd73762870/MATESZ_logo-removebg-preview.png" alt="MATESZ Logo">
+
+            <div class="team-box">
+                <img id="logo2Adult" class="team-logo" src="https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/7767f16ffa80fcf1cdcba723498b6a26453fcf2c/let%C3%B6lt%C3%A9s-removebg-preview.png" alt="">
+                <span id="team2Adult">VENDÉG</span>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="board-table">
+                <thead>
+                    <tr>
+                        <th class="name-col">Név</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th><th>SP</th>
+                        <th>Össz.</th><th>MP</th><th>Össz.</th><th>SP</th>
+                        <th>4</th><th>3</th><th>2</th><th>1</th>
+                        <th class="name-col right">Név</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyAdult"></tbody>
+            </table>
+        </div>
+        <div class="footer-score">
+            <div class="footer-team-block">
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp1Adult">0</span></div>
+            </div>
+            <div class="footer-center-group">
+                <div class="total-ges-big">
+                    <span class="diff-val zero" id="diff1Adult">(0)</span>
+                    <span id="ges1Adult">0</span> fa
+                </div>
+                <div class="total-mp" id="mpAdult">0 : 0</div>
+                <div class="total-ges-big">
+                    <span id="ges2Adult">0</span> fa
+                    <span class="diff-val zero" id="diff2Adult">(0)</span>
+                </div>
+            </div>
+            <div class="footer-team-block">
+                <div><span class="footer-label">SP:</span> <span class="footer-val" id="sp2Adult">0</span></div>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
+const DEFAULT_HAZAI_LOGO = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/main/ttse.png";
+const DEFAULT_VENDEG_LOGO = "https://raw.githubusercontent.com/tvseteke-tse/Komplett-bajnoki/7767f16ffa80fcf1cdcba723498b6a26453fcf2c/let%C3%B6lt%C3%A9s-removebg-preview.png";
+const LIVE_DB_PATH = 'felnott_4fos_bajnoki';
+
 const firebaseConfig = {
-    apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
+    apiKey: "AIzaSyD8o7xyCtxTJlQcM8z-29XTBOpBXrYbjOM",
     authDomain: "teke-eredmenyek.firebaseapp.com",
     databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
     projectId: "teke-eredmenyek",
@@ -144,10 +284,12 @@ if (!firebase.apps.length) {
 }
 const db = firebase.database();
 
-db.ref('bajnoki4_bowling').on('value', (snapshot) => {
+db.ref(LIVE_DB_PATH).on('value', (snapshot) => {
     const data = snapshot.val();
-    if (data) {
-        renderBoard(data);
+    if (data && data.adult) {
+        renderSection('Adult', data.adult);
+    } else {
+        renderSection('Adult', { pairs: Array(4).fill({ p1Name: '', p2Name: '', p1Sets: [0,0,0,0], p2Sets: [0,0,0,0] }) });
     }
 });
 
@@ -158,77 +300,133 @@ function getSetClass(val1, val2) {
     return 'val-set draw';
 }
 
-function renderBoard(data) {
-    if (data.title) document.getElementById('dispTitle').innerText = data.title.toUpperCase();
-    document.getElementById('dispTeam1').innerText = data.team1 || 'HAZAI';
-    document.getElementById('dispTeam2').innerText = data.team2 || 'VENDÉG';
-
-    const tbody = document.getElementById('boardBody');
-    tbody.innerHTML = '';
+function updateLogo(elementId, logoUrl, fallbackUrl = '') {
+    const imgEl = document.getElementById(elementId);
+    const targetUrl = (logoUrl && logoUrl.trim() !== '') ? logoUrl : fallbackUrl;
     
+    if (targetUrl) {
+        imgEl.src = targetUrl;
+        imgEl.style.display = 'inline-block';
+    } else {
+        imgEl.style.display = 'none';
+        imgEl.src = '';
+    }
+}
+
+function normalizeSets(sets) {
+    const arr = Array.isArray(sets) ? sets : Object.values(sets || {});
+    return [0, 1, 2, 3].map(i => Number(arr[i]) || 0);
+}
+
+function renderSection(type, sectionData) {
+    document.getElementById(`title${type}`).innerText = (sectionData.title || 'BAJNOKI MÉRKŐZÉS').toUpperCase();
+    document.getElementById(`team1${type}`).innerText = sectionData.team1 || 'HAZAI';
+    document.getElementById(`team2${type}`).innerText = sectionData.team2 || 'VENDÉG';
+
+    updateLogo(`logo1${type}`, sectionData.logo1, DEFAULT_HAZAI_LOGO);
+    updateLogo(`logo2${type}`, sectionData.logo2, DEFAULT_VENDEG_LOGO);
+
+    const tbody = document.getElementById(`body${type}`);
+    tbody.innerHTML = '';
+
     let totalGes1 = 0, totalGes2 = 0;
     let totalSp1 = 0, totalSp2 = 0;
     let totalMp1 = 0, totalMp2 = 0;
 
-    if (data.pairs && Array.isArray(data.pairs)) {
-        data.pairs.forEach(row => {
-            const sum1 = row.p1Sets.reduce((a, b) => a + b, 0);
-            const sum2 = row.p2Sets.reduce((a, b) => a + b, 0);
-            
-            let sp1 = 0, sp2 = 0;
-            row.p1Sets.forEach((s1, idx) => {
-                const s2 = row.p2Sets[idx];
-                if (s1 > s2) sp1 += 1;
-                else if (s2 > s1) sp2 += 1;
-                else if (s1 > 0 || s2 > 0) { sp1 += 0.5; sp2 += 0.5; }
-            });
+    const rawPairs = sectionData.pairs
+        ? (Array.isArray(sectionData.pairs) ? sectionData.pairs : Object.values(sectionData.pairs))
+        : [];
+    const pairs = Array.from({ length: 4 }, (_, i) => rawPairs[i] || {});
 
-            let mp1 = 0, mp2 = 0;
-            if (sum1 > 0 || sum2 > 0) {
-                if (sp1 > sp2) mp1 = 1;
-                else if (sp2 > sp1) mp2 = 1;
-                else if (sum1 > sum2) mp1 = 1;
-                else if (sum2 > sum1) mp2 = 1;
-                else { mp1 = 0.5; mp2 = 0.5; }
-            }
+    pairs.forEach(row => {
+        const p1Sets = normalizeSets(row.p1Sets);
+        const p2Sets = normalizeSets(row.p2Sets);
 
-            totalGes1 += sum1;
-            totalGes2 += sum2;
-            totalSp1 += sp1;
-            totalSp2 += sp2;
-            totalMp1 += mp1;
-            totalMp2 += mp2;
+        const sum1 = p1Sets.reduce((a, b) => a + b, 0);
+        const sum2 = p2Sets.reduce((a, b) => a + b, 0);
 
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td class="name-col">${row.p1Name || '-'}</td>
-                ${row.p1Sets.map((s1, i) => `<td class="${getSetClass(s1, row.p2Sets[i])}">${s1 || ''}</td>`).join('')}
-                <td class="val-sp">${sp1}</td>
-                <td class="val-ges ${sum1 > sum2 && sum1 > 0 ? 'win' : ''}">${sum1}</td>
-                <td class="val-mp divider">${mp1}:${mp2}</td>
-                <td class="val-ges ${sum2 > sum1 && sum2 > 0 ? 'win' : ''}">${sum2}</td>
-                <td class="val-sp">${sp2}</td>
-                ${row.p2Sets.slice().reverse().map((s2, i) => {
-                    const origIdx = 3 - i;
-                    const s1 = row.p1Sets[origIdx];
-                    return `<td class="${getSetClass(s2, s1)}">${s2 || ''}</td>`;
-                }).join('')}
-                <td class="name-col right">${row.p2Name || '-'}</td>
-            `;
-            tbody.appendChild(tr);
+        let sp1 = 0, sp2 = 0;
+        p1Sets.forEach((s1, idx) => {
+            const s2 = p2Sets[idx];
+            if (s1 > s2) sp1 += 1;
+            else if (s2 > s1) sp2 += 1;
+            else if (s1 > 0 || s2 > 0) { sp1 += 0.5; sp2 += 0.5; }
         });
-    }
+
+        let mp1 = 0, mp2 = 0;
+        if (sum1 > 0 || sum2 > 0) {
+            if (sp1 > sp2) mp1 = 1;
+            else if (sp2 > sp1) mp2 = 1;
+            else if (sum1 > sum2) mp1 = 1;
+            else if (sum2 > sum1) mp2 = 1;
+            else { mp1 = 0.5; mp2 = 0.5; }
+        }
+
+        totalGes1 += sum1; totalGes2 += sum2;
+        totalSp1 += sp1; totalSp2 += sp2;
+        totalMp1 += mp1; totalMp2 += mp2;
+
+        let ges1Class = '', ges2Class = '';
+        if (sum1 > 0 || sum2 > 0) {
+            if (mp1 > mp2) {
+                ges1Class = 'win';
+            } else if (mp2 > mp1) {
+                ges2Class = 'win';
+            } else {
+                ges1Class = 'draw';
+                ges2Class = 'draw';
+            }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="name-col">${row.p1Name || '-'}</td>
+            ${p1Sets.map((s1, i) => `<td class="${getSetClass(s1, p2Sets[i])}">${s1 || ''}</td>`).join('')}
+            <td class="val-sp">${sp1}</td>
+            <td class="val-ges ${ges1Class}">${sum1}</td>
+            <td class="val-mp divider">${mp1}:${mp2}</td>
+            <td class="val-ges ${ges2Class}">${sum2}</td>
+            <td class="val-sp">${sp2}</td>
+            ${p2Sets.slice().reverse().map((s2, i) => {
+                const origIdx = 3 - i;
+                return `<td class="${getSetClass(s2, p1Sets[origIdx])}">${s2 || ''}</td>`;
+            }).join('')}
+            <td class="name-col right">${row.p2Name || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+    });
 
     let teamBonus1 = 0, teamBonus2 = 0;
     if (totalGes1 > totalGes2) teamBonus1 = 2;
     else if (totalGes2 > totalGes1) teamBonus2 = 2;
     else if (totalGes1 > 0 || totalGes2 > 0) { teamBonus1 = 1; teamBonus2 = 1; }
 
-    document.getElementById('totalSP1').innerText = totalSp1;
-    document.getElementById('totalSP2').innerText = totalSp2;
-    document.getElementById('totalGes1').innerText = totalGes1;
-    document.getElementById('totalGes2').innerText = totalGes2;
-    document.getElementById('totalMP').innerText = `${totalMp1 + teamBonus1} : ${totalMp2 + teamBonus2}`;
+    document.getElementById(`sp1${type}`).innerText = totalSp1;
+    document.getElementById(`sp2${type}`).innerText = totalSp2;
+    document.getElementById(`ges1${type}`).innerText = totalGes1;
+    document.getElementById(`ges2${type}`).innerText = totalGes2;
+    document.getElementById(`mp${type}`).innerText = `${totalMp1 + teamBonus1} : ${totalMp2 + teamBonus2}`;
+
+    const diff1El = document.getElementById(`diff1${type}`);
+    const diff2El = document.getElementById(`diff2${type}`);
+    const diff = totalGes1 - totalGes2;
+
+    if (diff > 0) {
+        diff1El.innerText = `(+${diff})`;
+        diff1El.className = 'diff-val plus';
+        diff2El.innerText = `(-${diff})`;
+        diff2El.className = 'diff-val minus';
+    } else if (diff < 0) {
+        diff1El.innerText = `(${diff})`;
+        diff1El.className = 'diff-val minus';
+        diff2El.innerText = `(+${Math.abs(diff)})`;
+        diff2El.className = 'diff-val plus';
+    } else {
+        diff1El.innerText = '(0)';
+        diff1El.className = 'diff-val zero';
+        diff2El.innerText = '(0)';
+        diff2El.className = 'diff-val zero';
+    }
 }
 </script>
 </body>
